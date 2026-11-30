@@ -572,6 +572,13 @@ html.emb #app{min-height:var(--vh,100dvh)}
   .pl.d0,.pl.d1{width:min(100%,calc(var(--vh,100dvh) - 62px - 58px - 24px))!important}
   .dh .name{font-size:13px}
 }
+
+/* v34: vertical en app instalada: respetar la barra superior y centrar */
+html{background:var(--bg)}
+@media (orientation:portrait){
+  body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  #app{height:100%;justify-content:center}
+}
 </style>
 
 <div id="app">
@@ -613,7 +620,7 @@ html.emb #app{min-height:var(--vh,100dvh)}
 
 <div id="lib" hidden>
   <div class="in">
-    <div class="lh"><h2 id="libTitle">Cargar en plato 1</h2><span class="ver">v33</span><button class="x" id="libClose">Cerrar</button></div>
+    <div class="lh"><h2 id="libTitle">Cargar en plato 1</h2><span class="ver">v34</span><button class="x" id="libClose">Cerrar</button></div>
     <div class="acts">
       <button class="btn" id="pickFiles">Añadir canciones</button>
       <button class="btn" id="pickFolder">Añadir carpeta</button>
