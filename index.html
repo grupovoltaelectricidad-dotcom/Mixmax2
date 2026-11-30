@@ -600,6 +600,44 @@ html.locked .autobtn[data-pro]::after{top:-3px;right:-6px}
 #setDlg .langs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #setDlg .row{display:flex;gap:8px;flex-wrap:wrap}
 #setDlg .x{background:none;border:0;color:var(--c,var(--fg));font-weight:600;padding:8px 0}
+
+/* ====== v36: realismo ====== */
+body.pro .pl{filter:drop-shadow(0 10px 14px rgba(0,0,0,.65)) drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+body.pro .pl::before{content:"";position:absolute;inset:-1.5%;border-radius:50%;pointer-events:none;z-index:0;opacity:0;transition:opacity .5s;box-shadow:0 0 22px 4px var(--c),inset 0 0 26px 2px color-mix(in srgb,var(--c) 55%,transparent)}
+body.pro .pl.d0{--c:#33b1ff}body.pro .pl.d1{--c:#ff9a3c}
+body.pro .pl.playing::before{opacity:.5}
+body.pro .pl .rot{z-index:1}
+body.pro .pl::after{z-index:2;inset:0;mix-blend-mode:screen;
+  background:
+   radial-gradient(circle at 30% 22%,rgba(255,255,255,.34) 0,rgba(255,255,255,.08) 22%,transparent 40%),
+   conic-gradient(from 20deg,transparent 0 2%,rgba(255,255,255,.22) 9%,transparent 18% 48%,rgba(255,255,255,.18) 58%,transparent 70%),
+   radial-gradient(circle,transparent 62%,rgba(255,255,255,.10) 86%,rgba(255,255,255,.04) 100%);
+  -webkit-mask:radial-gradient(circle,transparent 0,#000 45%,#000 99%,transparent 100%);mask:radial-gradient(circle,transparent 0,#000 45%,#000 99%,transparent 100%)}
+body.pro .pl.d0::after{box-shadow:inset 6px 8px 14px -8px var(--c)}
+body.pro .pl.d1::after{box-shadow:inset -6px 8px 14px -8px var(--c)}
+body.pro .knob svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+body.pro .knob .g{mix-blend-mode:screen}
+/* botones */
+body.pro .btn,body.pro .pad,body.pro .play,body.pro .autobtn{position:relative;background-image:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.08) 46%,rgba(0,0,0,.14) 50%,rgba(0,0,0,.22) 100%),linear-gradient(#7d86a0,#4d5568);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -1px 0 rgba(0,0,0,.4) inset,0 3px 0 #15171c,0 6px 10px rgba(0,0,0,.55)}
+body.pro .btn:active{box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 1px 0 #15171c,0 2px 4px rgba(0,0,0,.5)}
+body.pro .btn.on,body.pro .pad.on,body.pro .play.on{background-image:linear-gradient(180deg,rgba(255,255,255,.4) 0,rgba(255,255,255,.08) 46%,rgba(0,0,0,.1) 50%,rgba(0,0,0,.2) 100%),linear-gradient(color-mix(in srgb,var(--c) 78%,#555d70),color-mix(in srgb,var(--c) 46%,#3b4150));box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 3px 0 #15171c,0 0 18px color-mix(in srgb,var(--c) 70%,transparent),0 6px 10px rgba(0,0,0,.5)}
+body.pro .autobtn.on{background-image:linear-gradient(180deg,rgba(255,255,255,.4) 0,rgba(255,255,255,.08) 46%,rgba(0,0,0,.1) 50%,rgba(0,0,0,.2) 100%),linear-gradient(#4ade80,#16a34a);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 3px 0 #15171c,0 0 18px #4ade80aa}
+/* paneles metal cepillado */
+body.pro .ctl,body.pro .tabs{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,rgba(0,0,0,.03) 1px 2px),linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.12));box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 8px 18px rgba(0,0,0,.35)}
+body.pro .stage{box-shadow:inset 0 0 24px rgba(0,0,0,.6),inset 0 1px 0 rgba(0,0,0,.8)}
+/* faders */
+body.pro .xf .trk,body.pro .vfader .trk{background:linear-gradient(180deg,#000,#0c0d10);box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,255,255,.22);border-radius:4px}
+body.pro .vfader .trk{background:linear-gradient(90deg,#000,#0c0d10)}
+body.pro .xf .th,body.pro .thumbf{border-radius:4px;border:1px solid #11131a;background:
+  linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.05) 30%,rgba(0,0,0,.25) 100%),
+  repeating-linear-gradient(0deg,#8e95a3 0 2px,#3a3f49 2px 3px,#d4d8e0 3px 5px);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 6px 10px rgba(0,0,0,.75),0 1px 2px #000}
+body.pro .xf .th{background:
+  linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.05) 30%,rgba(0,0,0,.25) 100%),
+  repeating-linear-gradient(90deg,#8e95a3 0 2px,#3a3f49 2px 3px,#d4d8e0 3px 5px)}
+body.pro .xf .th::after{background:#fff;box-shadow:0 0 6px #fff}
+body.pro .thumbf::after{background:#fff;box-shadow:0 0 6px #fff}
+body.pro .meter{box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.18)}
 </style>
 
 <div id="app">
@@ -641,7 +679,7 @@ html.locked .autobtn[data-pro]::after{top:-3px;right:-6px}
 
 <div id="lib" hidden>
   <div class="in">
-    <div class="lh"><h2 id="libTitle">Load to deck 1</h2><span class="ver">v35</span><button class="x" id="setBtn" aria-label="Settings">⚙</button><button class="x" id="libClose" data-i18n="close">Close</button></div>
+    <div class="lh"><h2 id="libTitle">Load to deck 1</h2><span class="ver">v36</span><button class="x" id="setBtn" aria-label="Settings">⚙</button><button class="x" id="libClose" data-i18n="close">Close</button></div>
     <div class="acts">
       <button class="btn" id="pickFiles" data-i18n="addSongs">Add songs</button>
       <button class="btn" id="pickFolder" data-i18n="addFolder">Add folder</button>
@@ -711,6 +749,7 @@ function proLocked(){
   try{return localStorage.getItem("deck2.pro")!=="1"}catch(e){return true}
 }
 const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const fmt=s=>{if(!isFinite(s)||s<0)return"--:--";s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 const ICON_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
@@ -1086,12 +1125,24 @@ function arc(cx,cy,r,a0,a1){
 }
 const knobEls=[];
 function makeKnob({label,get,set,min,max,neutral,deckClass}){
-  const el=document.createElement("div");el.className="knob "+deckClass;
-  el.innerHTML=`<svg viewBox="0 0 64 64"><path d="${arc(32,32,26,-135,135)}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="5" stroke-linecap="round"/><path class="v" fill="none" stroke="var(--c)" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="19" fill="#22222f"/><line class="ptr" x1="32" y1="32" x2="32" y2="17" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span>${label}</span>`;
-  const vp=$(".v",el),ptr=$(".ptr",el);
+  const el=document.createElement("div");el.className="knob "+deckClass;const uid=(window.__kid=(window.__kid||0)+1);
+  el.innerHTML=`<svg viewBox="0 0 64 64"><defs>
+<radialGradient id="kc${uid}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".35" stop-color="#9aa1ae"/><stop offset=".75" stop-color="#4a505c"/><stop offset="1" stop-color="#2a2e36"/></radialGradient>
+<linearGradient id="ks${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d8493"/><stop offset=".5" stop-color="#262a31"/><stop offset="1" stop-color="#0d0f12"/></linearGradient>
+<filter id="kg${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+<path d="${arc(32,32,28,-135,135)}" fill="none" stroke="#0a0b0e" stroke-width="5.4" stroke-linecap="round"/><path d="${arc(32,32,28,-135,135)}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="3" stroke-linecap="round"/>
+<path class="v g" fill="none" stroke="var(--c)" stroke-width="5" stroke-linecap="round" filter="url(#kg${uid})" opacity=".8"/><path class="v" fill="none" stroke="var(--c)" stroke-width="3" stroke-linecap="round"/>
+<circle cx="32" cy="35" r="21" fill="#000" opacity=".45" filter="url(#kg${uid})"/>
+<circle cx="32" cy="32" r="21" fill="url(#ks${uid})"/>
+<circle cx="32" cy="32" r="20" fill="none" stroke="#c5cad4" stroke-width="1.6" stroke-dasharray=".7 1.45" opacity=".55"/>
+<circle cx="32" cy="32" r="16.5" fill="url(#kc${uid})" stroke="#0b0c0f" stroke-width=".8"/>
+<circle cx="32" cy="32" r="12" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width=".6"/>
+<path d="M19 26 A15 15 0 0 1 36 17" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/>
+<g class="ptr"><line x1="32" y1="32" x2="32" y2="18.5" stroke="var(--c)" stroke-width="3.6" stroke-linecap="round" opacity=".55" filter="url(#kg${uid})"/><line x1="32" y1="21" x2="32" y2="16" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g></svg><span>${label}</span>`;
+  const ptr=$(".ptr",el);
   const draw=()=>{
     const f=(get()-min)/(max-min),a=-135+270*f;
-    vp.setAttribute("d",a>-134?arc(32,32,26,-135,a):"");
+    $$(".v",el).forEach(p=>p.setAttribute("d",a>-134?arc(32,32,28,-135,a):""));
     ptr.setAttribute("transform",`rotate(${a} 32 32)`);
   };
   let sy=0,sv=0;
@@ -1926,7 +1977,7 @@ function frame(){
     if(st.dn!==d.name){st.dn=d.name;setDiscName(d.i,d.name||"")}
     if(st.nm!==nm){const e=$("#nm"+d.i);e.textContent=nm;e.classList.toggle("empty",!d.name||d.loading);st.nm=nm}
     const pb=$("#play"+d.i),key=(d.playing?"p":"s")+(d.buf?"1":"0");
-    if(st.pb!==key){pb.innerHTML=d.playing?ICON_PAUSE:ICON_PLAY;pb.classList.toggle("on",d.playing);pb.disabled=!d.buf;st.pb=key}
+    if(st.pb!==key){pb.innerHTML=d.playing?ICON_PAUSE:ICON_PLAY;pb.classList.toggle("on",d.playing);$("#pl"+d.i).classList.toggle("playing",d.playing);pb.disabled=!d.buf;st.pb=key}
     const c=d.ctl,bk=d.buf?(d.bpm0?(d.bpm0*d.rate).toFixed(1)+" BPM":"-- BPM"):"";
     if(st.bt!==bk){$("#bv"+d.i).textContent=bk;st.bt=bk}
     const sy=$("[data-sync]",c);if(sy.disabled!==!d.bpm0)sy.disabled=!d.bpm0;sy.classList.toggle("on",d.armed);
