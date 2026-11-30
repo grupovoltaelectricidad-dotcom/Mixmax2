@@ -613,7 +613,7 @@ html.emb #app{min-height:var(--vh,100dvh)}
 
 <div id="lib" hidden>
   <div class="in">
-    <div class="lh"><h2 id="libTitle">Cargar en plato 1</h2><span class="ver">v32</span><button class="x" id="libClose">Cerrar</button></div>
+    <div class="lh"><h2 id="libTitle">Cargar en plato 1</h2><span class="ver">v33</span><button class="x" id="libClose">Cerrar</button></div>
     <div class="acts">
       <button class="btn" id="pickFiles">Añadir canciones</button>
       <button class="btn" id="pickFolder">Añadir carpeta</button>
@@ -1587,7 +1587,7 @@ function planTrack(d){
   const buf=d.buf,sr=buf.sampleRate,dur=buf.duration,bpm=d.bpm0||120;
   const g0=firstBeat(d),bar=240/bpm,nb=Math.floor((dur-g0)/bar);
   const out=(start,mixAt,calm)=>({start,mixAt:Math.max(start+AUTO_FADE,mixAt),calm});
-  if(!(nb>=8))return out(g0,dur-AUTO_FADE-3,false);
+  if(!(nb>=8))return out(g0,Math.max(g0+AUTO_FADE,Math.min(g0+100,dur-AUTO_FADE-24)),false);
   const c1=buf.getChannelData(0),c2=buf.numberOfChannels>1?buf.getChannelData(1):c1;
   const hop=.25,n=Math.floor(dur/hop),rms=new Float32Array(n),H=Math.floor(hop*sr);
   for(let i=0;i<n;i++){let a=i*H,b=Math.min(c1.length,a+H),s=0,c=0;for(let j=a;j<b;j+=4){const v=(c1[j]+c2[j])*.5;s+=v*v;c++}rms[i]=c?Math.sqrt(s/c):0}
@@ -1607,9 +1607,10 @@ function planTrack(d){
   /* --- carácter: tranquilo (pocos BPM / poca energía) se deja sonar más --- */
   const peak=pct(S.subarray(k0),.9),mean=S.reduce((x,y)=>x+y,0)/nb;
   const calm=bpm<100||mean<.04;
-  const minPlay=calm?180:120,cap=k0+Math.ceil((calm?400:270)/bar);
+  /* La mezcla empieza como pronto a los 75 s del arranque y siempre al menos ~34 s antes del final */
+  const minPlay=calm?100:75,cap=k0+Math.ceil((calm?170:130)/bar);
   let kp=k0;while(kp<nb-1&&S[kp]<.9*peak)kp++;
-  const kMin=Math.max(k0+Math.ceil(minPlay/bar),kp+8),kMax=Math.floor((dur-AUTO_FADE-6-g0)/bar);
+  const kMin=Math.max(k0+Math.ceil(minPlay/bar),Math.min(kp+8,k0+Math.ceil(130/bar))),kMax=Math.floor((dur-AUTO_FADE-24-g0)/bar);
   /* --- cuándo mezclar: tras el impacto, al empezar el descenso de energía --- */
   let km=-1;
   for(let k=kMin;k<=kMax;k++){
@@ -1617,7 +1618,8 @@ function planTrack(d){
     if(pm>=.85*peak&&S[k]<=.8*pm&&S[Math.min(nb-1,k+1)]<=.85*pm){km=k;break}
     if(!calm&&k>cap)break;
   }
-  if(km<0)km=calm?kMax:Math.min(kMax,cap);
+  if(km<0)km=Math.min(kMax,cap);
+  km=Math.max(km,k0+Math.ceil(45/bar));
   km=k0+Math.round((km-k0)/4)*4;if(km>kMax)km-=4;
   return out(start,g0+km*bar,calm);
 }
