@@ -679,7 +679,7 @@ body.pro .meter{box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.18)}
 
 <div id="lib" hidden>
   <div class="in">
-    <div class="lh"><h2 id="libTitle">Load to deck 1</h2><span class="ver">v38</span><button class="x" id="setBtn" aria-label="Settings">⚙</button><button class="x" id="libClose" data-i18n="close">Close</button></div>
+    <div class="lh"><h2 id="libTitle">Load to deck 1</h2><span class="ver">v39</span><button class="x" id="setBtn" aria-label="Settings">⚙</button><button class="x" id="libClose" data-i18n="close">Close</button></div>
     <div class="acts">
       <button class="btn" id="pickFiles" data-i18n="addSongs">Add songs</button>
       <button class="btn" id="pickFolder" data-i18n="addFolder">Add folder</button>
@@ -849,21 +849,21 @@ class Deck{
   get pos(){
     if(!this.buf)return 0;
     if(!this.playing)return this.off0;
-    let raw=this.off0+(ctx.currentTime-this.t0)*this.rate;
+    let raw=this.off0+Math.max(0,ctx.currentTime-this.t0)*this.rate;
     if(this.loop&&raw>=this.loop.end){const L=this.loop.end-this.loop.start;raw=this.loop.start+((raw-this.loop.start)%L)}
     return Math.min(raw,this.dur);
   }
   _kill(){const s=this.src;this.src=null;if(s){s.onended=null;try{s.stop()}catch(e){}try{s.disconnect()}catch(e){}}}
-  _start(off){
+  _start(off,when){
     this._kill();
     const s=ctx.createBufferSource();s.buffer=this.buf;s.playbackRate.value=this.rate;
     if(this.loop){s.loop=true;s.loopStart=this.loop.start;s.loopEnd=this.loop.end}
     s.connect(this.pre);
-    this.t0=ctx.currentTime;this.off0=off;
+    this.t0=when||ctx.currentTime;this.off0=off;
     s.onended=()=>{if(this.src===s){this.src=null;this.playing=false;this.off0=0;this.loop=null}};
-    s.start(0,off);this.src=s;this.playing=true;
+    s.start(when||0,off);this.src=s;this.playing=true;
   }
-  play(){
+  play(when){
     if(!this.buf)return;ensureCtx();if(!ctx)return;
     let o=this.off0;if(this.dur-o<.05)o=0;
     if(this.armed){
@@ -873,7 +873,7 @@ class Deck{
         if(sh!=null){o+=sh;if(o<0)o+=60/this.bpm0;o=clamp(o,0,this.dur-.1)}
       }
     }
-    this._start(o);
+    this._start(o,when);
   }
   pause(){if(!this.playing)return;const p=this.pos;this._kill();this.playing=false;this.off0=p;this.loop=null}
   toggle(){this.playing?this.pause():this.play()}
@@ -1684,10 +1684,28 @@ function readMax(){const v=$("#aMax").value;auto.smart=v==="smart";if(!auto.smar
 function saveAuto(){try{localStorage.setItem("mixmax.auto",JSON.stringify({keys:[...autoSel],max:auto.max,smart:auto.smart,repeat:auto.repeat}))}catch(e){}}
 /* Para ordenar, un tema al doble o la mitad de tempo cuenta como el mismo ritmo */
 /* Analiza una canción ya cargada en un plato: dónde empezar (primer minuto) y dónde empezar a mezclar la salida */
+/* Primer golpe de bombo (graves) que se mantiene: es donde acaba la intro. Devuelve segundos o null */
+function kickStart(buf,bpm){
+  const sr=buf.sampleRate,c1=buf.getChannelData(0),c2=buf.numberOfChannels>1?buf.getChannelData(1):c1;
+  const hop=Math.floor(sr*.01),n=Math.floor(Math.min(buf.length,sr*100)/hop);if(n<200)return null;
+  const env=new Float32Array(n),a=1-Math.exp(-2*Math.PI*120/sr);let y=0;
+  for(let i=0;i<n;i++){let s=0;for(let j=0;j<hop;j++){const k=i*hop+j;y+=a*((c1[k]+c2[k])*.5-y);s+=y*y}env[i]=Math.sqrt(s/hop)}
+  const srt=Array.from(env).sort((p,q)=>p-q),ref=srt[Math.floor(.95*n)];
+  if(!(ref>1e-4))return null;
+  const per=Math.round(60/bpm/.01);
+  for(let i=0;i<n;i++){
+    if(env[i]>=.5*ref&&(i===0||env[i-1]<.5*ref)){
+      let ok=0;
+      for(let k=1;k<=4;k++){const c=i+k*per;let m=0;for(let j=Math.max(0,c-3);j<=c+3&&j<n;j++)m=Math.max(m,env[j]);if(m>=.4*ref)ok++}
+      if(ok>=3)return Math.max(0,i*.01-.005);
+    }
+  }
+  return null;
+}
 function planTrack(d){
   const buf=d.buf,sr=buf.sampleRate,dur=buf.duration,bpm=d.bpm0||120;
-  const g0=firstBeat(d),bar=240/bpm,nb=Math.floor((dur-g0)/bar);
-  const out=(start,mixAt,calm)=>({start,mixAt:Math.min(Math.max(start+AUTO_FADE,mixAt),Math.max(start+AUTO_FADE,dur-AUTO_FADE-14)),calm});
+  const ks=kickStart(buf,bpm),g0=ks!=null?ks:firstBeat(d),bar=240/bpm,nb=Math.floor((dur-g0)/bar);
+  const out=(start,mixAt,calm)=>({kick:ks!=null,start,mixAt:Math.min(Math.max(start+AUTO_FADE,mixAt),Math.max(start+AUTO_FADE,dur-AUTO_FADE-14)),calm});
   if(!(nb>=8))return out(g0,Math.max(g0+AUTO_FADE,Math.min(g0+100,dur-AUTO_FADE-24)),false);
   const c1=buf.getChannelData(0),c2=buf.numberOfChannels>1?buf.getChannelData(1):c1;
   const hop=.25,n=Math.floor(dur/hop),rms=new Float32Array(n),H=Math.floor(hop*sr);
@@ -1703,7 +1721,7 @@ function planTrack(d){
   /* --- dónde empezar: primer compás del primer minuto donde entra el golpe --- */
   const n120=Math.min(nb,Math.ceil(120/bar)),oRef=pct(O.subarray(0,n120),.6),eRef=pct(E.subarray(0,n120),.8);
   let k0=0;
-  for(let k=0;k<Math.min(nb,Math.ceil(60/bar));k++){if(O[k]>=.55*oRef&&E[k]>=.25*eRef){k0=k;break}}
+  if(ks==null)for(let k=0;k<Math.min(nb,Math.ceil(60/bar));k++){if(O[k]>=.55*oRef&&E[k]>=.25*eRef){k0=k;break}}
   const start=g0+k0*bar;
   /* --- carácter: tranquilo (pocos BPM / poca energía) se deja sonar más --- */
   const peak=pct(S.subarray(k0),.9),mean=S.reduce((x,y)=>x+y,0)/nb;
@@ -1766,7 +1784,7 @@ async function autoStart(){
     await analyzeItem(it);
   }
   if(auto.cancel){auto.busy=false;renderAuto();return}
-  auto.order=items.slice().sort((a,b)=>foldBPM(a.bpm)-foldBPM(b.bpm));
+  auto.order=items.slice().sort((a,b)=>(a.bpm||0)-(b.bpm||0));
   decks.forEach(d=>d.stop());
   auto.cur=0;auto.pos=0;auto.nextIdx=-1;auto.nextReady=false;auto.ramp=null;auto.phase="idle";
   setCross(0);
@@ -1774,7 +1792,7 @@ async function autoStart(){
   const d=decks[0];
   await d.load(auto.order[0].file);
   if(auto.cancel||!d.buf||d.key!==auto.order[0].key){auto.busy=false;if(!auto.cancel)toast(i18n("autoFailFirst"));renderAuto();return}
-  {const pr=profileFor(auto.order[0],d);d.off0=auto.smart&&pr?pr.start:firstBeat(d);auto.mixAt=pr?pr.mixAt:null}
+  {const pr=profileFor(auto.order[0],d);d.off0=pr?pr.start:firstBeat(d);auto.mixAt=pr?pr.mixAt:null}
   d.play();
   auto.startPos=d.pos;auto.on=true;auto.phase="play";auto.busy=false;
   prepareNext();renderAuto();
@@ -1794,17 +1812,33 @@ async function prepareNext(){
   if(auto.order.length<2){autoFinish();return}
   prepareNext();
 }
+/* Mueve s0 al golpe más cercano del tema (sin dejar un trozo de intro delante) */
+function snapToBeat(d,s0){
+  if(!d.bpm0)return s0;
+  const fr=beatFrac(d,s0);if(fr==null)return s0;
+  const T=60/d.bpm0;
+  return Math.max(0,s0+(fr<.3?-fr:(1-fr))*T);
+}
 function startBlend(){
   const cur=decks[auto.cur],nd=decks[1-auto.cur];
   auto.ramp=null;
+  const it=auto.order[auto.nextIdx];
   const synced=trySync(nd,cur);
-  {const it=auto.order[auto.nextIdx];nd.off0=auto.smart&&it&&it.prof?it.prof.start:firstBeat(nd)}
-  nd.armed=synced;
+  let s0=it&&it.prof?it.prof.start:firstBeat(nd);
+  if(!(it&&it.prof&&it.prof.kick))s0=snapToBeat(nd,s0);
+  /* el tema nuevo arranca justo en el siguiente golpe del que suena: queda en fase y entra con el golpe */
+  let wait=0;
+  if(synced&&cur.bpm0){
+    const a=beatFrac(cur,cur.pos);
+    if(a!=null){const PL=60/(cur.bpm0*cur.rate);wait=((1-a)%1)*PL;if(wait<.06)wait+=PL}
+  }
+  nd.armed=false;nd.off0=s0;
   auto.saved={cl:cur.k.low,nl:nd.k.low};
   nd.k.low=0;nd.applyEQ();
   auto.from=auto.cur===0?0:1;
-  nd.play();
-  auto.phase="blend";auto.bt0=performance.now();
+  nd.play(wait>0?ctx.currentTime+wait:0);
+  auto.phase="blend";auto.bt0=performance.now()+wait*1000;
+  auto.sync={synced,wait,s0,rate:nd.rate};
   renderAuto();
 }
 function finishBlend(){
@@ -1844,7 +1878,7 @@ function autoTick(){
       cur.setRate(auto.ramp.from+(1-auto.ramp.from)*e);if(q>=1)auto.ramp=null;
     }
     const lim=auto.smart?Infinity:(auto.max||Infinity),el=(cur.pos-auto.startPos)/cur.rate,rem=(cur.dur-cur.pos)/cur.rate;
-    const dueSmart=auto.smart&&auto.mixAt!=null&&cur.pos>=auto.mixAt;
+    const half=cur.bpm0?30/cur.bpm0:0,dueSmart=auto.smart&&auto.mixAt!=null&&cur.pos>=auto.mixAt-half;
     const ended=!cur.playing&&cur.off0===0;
     if(auto.nextReady&&(ended||dueSmart||el>=lim-AUTO_FADE||rem<=AUTO_FADE+1.5))startBlend();
     else if(auto.nextIdx===-1&&ended)autoFinish();
